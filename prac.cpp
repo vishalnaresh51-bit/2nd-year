@@ -1,80 +1,85 @@
 #include<iostream>
 using namespace std;
 
-class MaxHeap {
+class Node {
     public:
-    int* arr;
-    int size; 
-    int total_size;
-
-    MaxHeap(int n) {
-        arr = new int[n];
-        size = 0;
-        total_size = n;
-    }
-
-    void insert(int val) {
-        if(size == total_size) {
-            cout<<"heap is overflow\n";
-            return;
-        }
-
-        arr[size] = val;
-        int i = size;
-        size++;
-
-        while(i>0 && arr[(i-1)/2] < arr[i]) {
-            swap(arr[(i-1)/2], arr[i]);
-            i = (i-1)/2;
-        }
-
-        cout<<val<<" is inserted into the max heap\n";
-    }
-
-    void heapify(int i) {
-        int largest = i;
-        int left = 2*i+1;
-        int right = 2*i+2;
-
-        if(left<size && arr[left] > arr[largest])
-        largest = left;
-        if(right<size && arr[right] > arr[largest])
-        largest = right;
-
-        while(largest != i) {
-            swap(arr[i], arr[largest]);
-            heapify(largest);
-        }
-    }
-
-    void del() {
-        if(size == 0) {
-            cout<<"heap is underflow\n";
-            return;
-        }
-
-        cout<<arr[0]<<" is deleted from the max heap\n";
-        arr[0] = arr[size-1];
-        size--;
-
-        if(size == 0)
-        return;
-        
-
-        heapify(0);
+    int data;
+    Node *left, *right;
+    Node(int val) {
+        data = val;
+        left = right = NULL;
     }
 };
 
-int main() {
-    MaxHeap h(5);
+Node* insert(Node *root, int val) {
+    if(!root) {
+        Node* temp = new Node(val);
+        return temp;
+    }
 
-    h.insert(20);
-    h.insert(50);
-    h.insert(10);
-    h.insert(25);
-    h.insert(45);
-    
-    h.del();
-    h.del();
-    h.del();
+    if(val < root->data) {
+        root->left = insert(root->left, val);
+    }
+    else if(val > root->data) {
+        root->right = insert(root->right, val);
+    }
+
+    return root;
+}
+
+Node* deleteNode(Node* root, int target) {
+    if(!root)
+    return NULL;
+
+    if(target < root->data) {
+        root->left = deleteNode(root->left, target);
+        return root;
+    }
+    else if(target > root->data) {
+        root->right = deleteNode(root->right, target);
+        return root;
+    }
+    else {
+        // leaf node
+        if(!root->left && !root->right) {
+            delete root;
+            return NULL;
+        }
+
+        // one child exists
+        else if(!root->right) { // left child exist
+            Node* temp = root->left;
+            delete root;
+            return temp;
+        } 
+        else if(!root->left) { // right child exist
+            Node* temp = root->right;
+            delete root;
+            return temp;
+        }
+
+        // both child exists
+        else {
+            Node* child = root->left;
+            Node* parent = root;
+
+            while(child->right) {
+                parent = child;
+                child = child->right;
+            }
+            if(root != parent) {
+                parent->right = child->left;
+                child->left = root->left;
+                child->right = root->right;
+                delete root;
+                return child;
+            }
+            else {
+                child->right = root->right;
+                delete root;
+                return child;
+            }
+        }
+
+    }
 }
